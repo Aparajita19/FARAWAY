@@ -1,0 +1,8 @@
+# Backend dependencies
+# Run: pip install -r requirements.txt
+
+fastapi
+uvicorn
+anthropic
+python-dotenv
+pydantic
