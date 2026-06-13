@@ -1,11 +1,7 @@
-// ============================================================
-// deliveries.js — Mock Delivery Data
-// Provides fake but realistic delivery data for the dashboard
-// ============================================================
-
 export const mockDeliveries = [
   {
     id: "D-101",
+    vehicle: "V-809",
     driver_id: "DR-08",
     driver_name: "Suresh Patel",
     customer_name: "Ananya Sharma",
@@ -13,10 +9,13 @@ export const mockDeliveries = [
     destination: "Linking Road, Mumbai",
     status: "on_route",
     eta: "12 mins",
+    load: "82%",
+    risk: "Low",
     item: "Electronics Package",
   },
   {
     id: "D-102",
+    vehicle: "V-214",
     driver_id: "DR-12",
     driver_name: "Arjun Singh",
     customer_name: "Rohan Mehta",
@@ -24,10 +23,13 @@ export const mockDeliveries = [
     destination: "Indiranagar, Bangalore",
     status: "on_route",
     eta: "8 mins",
+    load: "64%",
+    risk: "Medium",
     item: "Food Order",
   },
   {
     id: "D-103",
+    vehicle: "V-522",
     driver_id: "DR-15",
     driver_name: "Meena Kumari",
     customer_name: "Priya Iyer",
@@ -35,10 +37,13 @@ export const mockDeliveries = [
     destination: "Lajpat Nagar, Delhi",
     status: "on_route",
     eta: "20 mins",
+    load: "91%",
+    risk: "Low",
     item: "Grocery Bundle",
   },
   {
     id: "D-104",
+    vehicle: "V-377",
     driver_id: "DR-05",
     driver_name: "Ravi Kumar",
     customer_name: "Sneha Joshi",
@@ -46,6 +51,8 @@ export const mockDeliveries = [
     destination: "Park Street, Kolkata",
     status: "on_route",
     eta: "15 mins",
+    load: "76%",
+    risk: "Medium",
     item: "Clothing Package",
   },
 ];
@@ -54,13 +61,11 @@ export const disruptionTypes = [
   {
     id: "customer_unavailable",
     label: "Customer Unavailable",
-    emoji: "🚫",
-    color: "orange",
+    tone: "warning",
   },
   {
     id: "bike_breakdown",
     label: "Bike Breakdown",
-    emoji: "🔧",
-    color: "red",
+    tone: "critical",
   },
 ];

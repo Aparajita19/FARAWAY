@@ -1,46 +1,89 @@
-// ============================================================
-// AgentFeed.jsx — Live Agent Response Feed
-// Shows agent responses appearing one by one
-// ============================================================
+import React from "react";
+const agentMeta = {
+  "Customer Agent": { code: "CUST", accent: "text-cyan-200", bar: "bg-cyan-300" },
+  "Route Agent": { code: "ROUTE", accent: "text-blue-200", bar: "bg-blue-300" },
+  "Reallocation Agent": { code: "ALLOC", accent: "text-violet-200", bar: "bg-violet-300" },
+  "Driver Agent": { code: "DRVR", accent: "text-amber-200", bar: "bg-amber-300" },
+  "Coordinator Agent": { code: "COORD", accent: "text-emerald-200", bar: "bg-emerald-300" },
+};
+
+const fallbackMeta = { code: "NODE", accent: "text-slate-200", bar: "bg-slate-300" };
 
 export default function AgentFeed({ agentFeed, isLoading, activeDelivery }) {
   if (!activeDelivery && agentFeed.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center text-gray-400 gap-3 py-16">
-        <span className="text-5xl">🤖</span>
-        <p className="text-sm font-medium">No disruption triggered yet</p>
-        <p className="text-xs">Click a disruption button on any delivery card to watch the agents respond in real time.</p>
+      <div className="grid min-h-0 flex-1 place-items-center p-6 text-center">
+        <div className="max-w-md">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-lg border border-cyan-300/25 bg-cyan-300/10 text-2xl font-black text-cyan-200">
+            AI
+          </div>
+          <h3 className="mt-5 text-xl font-black text-white">Awaiting first disruption</h3>
+          <p className="mt-3 text-sm leading-6 text-slate-400">
+            Select Customer Unavailable or Bike Breakdown on a delivery card to activate the
+            five-agent resolution chain.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {activeDelivery && (
-        <div className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">
-          Handling disruption for {activeDelivery}
-        </div>
-      )}
-
-      {agentFeed.map((agent, index) => (
-        <div
-          key={index}
-          className="bg-white border border-gray-200 rounded-2xl p-4 flex gap-3"
-        >
-          <div className="text-2xl">{agent.emoji}</div>
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-bold text-gray-800">{agent.name}</span>
-            <span className="text-sm text-gray-600">{agent.response}</span>
+    <div className="min-h-0 flex-1 overflow-y-auto p-5">
+      <div className="mb-5 flex flex-col gap-2 rounded-md border border-blue-400/10 bg-black/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="text-[10px] font-black uppercase tracking-[0.26em] text-slate-500">
+            Incident Target
           </div>
+          <div className="mt-1 text-lg font-black text-white">{activeDelivery || "Resolved"}</div>
         </div>
-      ))}
+        <div className="text-xs font-semibold text-slate-400">
+          {agentFeed.length}/5 agents reported
+        </div>
+      </div>
 
-      {isLoading && (
-        <div className="bg-white border border-dashed border-gray-300 rounded-2xl p-4 flex gap-3 items-center">
-          <div className="text-2xl animate-pulse">⏳</div>
-          <span className="text-sm font-semibold text-gray-400">Agent thinking...</span>
-        </div>
-      )}
+      <div className="grid gap-4">
+        {agentFeed.map((agent, index) => {
+          const meta = agentMeta[agent.name] || fallbackMeta;
+
+          return (
+            <article
+              key={`${agent.name}-${index}`}
+              className="relative overflow-hidden rounded-lg border border-blue-400/15 bg-[#050a13] p-4"
+            >
+              <div className={`absolute left-0 top-0 h-full w-1 ${meta.bar}`} />
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className={`text-[10px] font-black uppercase tracking-[0.26em] ${meta.accent}`}>
+                    {meta.code}
+                  </div>
+                  <h3 className="mt-1 text-base font-black text-white">{agent.name}</h3>
+                </div>
+                <span className="rounded border border-blue-400/20 bg-blue-500/10 px-2 py-1 text-[10px] font-black text-blue-100">
+                  Step {index + 1}
+                </span>
+              </div>
+              <p className="mt-4 text-sm leading-6 text-slate-300">{agent.response}</p>
+            </article>
+          );
+        })}
+
+        {isLoading && (
+          <article className="rounded-lg border border-dashed border-cyan-300/30 bg-cyan-300/5 p-4">
+            <div className="flex items-center gap-3">
+              <span className="h-3 w-3 animate-pulse rounded-full bg-cyan-300 shadow-[0_0_18px_#67e8f9]" />
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-[0.24em] text-cyan-200">
+                  Processing
+                </div>
+                <p className="mt-1 text-sm font-semibold text-slate-300">
+                  Next agent is evaluating the incident context.
+                </p>
+              </div>
+            </div>
+          </article>
+        )}
+      </div>
     </div>
   );
 }
+
