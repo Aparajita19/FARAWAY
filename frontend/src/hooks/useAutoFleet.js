@@ -1,9 +1,4 @@
-// ============================================================
-// useAutoFleet.js — Custom React Hook
-// Manages all app state and API calls
-// ============================================================
-
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { mockDeliveries } from "../data/deliveries";
 
 export function useAutoFleet() {
@@ -11,11 +6,17 @@ export function useAutoFleet() {
   const [agentFeed, setAgentFeed] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeDelivery, setActiveDelivery] = useState(null);
+  const [resolvedDelivery, setResolvedDelivery] = useState(null);
+  const [stats, setStats] = useState({ totalResolved: 0, avgResolutionTime: 0 });
+  const [history, setHistory] = useState([]);
+  const startTimeRef = useRef(null);
 
   const triggerDisruption = async (delivery, eventType) => {
     setIsLoading(true);
     setAgentFeed([]);
     setActiveDelivery(delivery.id);
+    setResolvedDelivery(null);
+    startTimeRef.current = Date.now();
 
     try {
       const response = await fetch("http://localhost:8000/api/disrupt", {
@@ -33,23 +34,45 @@ export function useAutoFleet() {
 
       const data = await response.json();
 
-      // Show agents one by one with a delay for live feel
+      // Reveal agents one by one with 800ms stagger
       data.agents.forEach((agent, index) => {
         setTimeout(() => {
           setAgentFeed((prev) => [...prev, agent]);
-        }, index * 800);
+          if (index === data.agents.length - 1) {
+            setIsLoading(false);
+            setResolvedDelivery(data.final_decision);
+          }
+        }, (index + 1) * 800);
       });
 
+      // After all agents, update delivery + stats + history
       setTimeout(() => {
+        const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+
         setDeliveries((prev) =>
           prev.map((d) =>
-            d.id === delivery.id
-              ? { ...d, status: "reassigned", eta: "Updated" }
-              : d
+            d.id === delivery.id ? { ...d, status: "reassigned", eta: "18 mins" } : d
           )
         );
-        setIsLoading(false);
-      }, data.agents.length * 800 + 500);
+
+        setStats((prev) => {
+          const newTotal = prev.totalResolved + 1;
+          const newAvg = Math.round(
+            (prev.avgResolutionTime * prev.totalResolved + duration) / newTotal
+          );
+          return { totalResolved: newTotal, avgResolutionTime: newAvg };
+        });
+
+        setHistory((prev) => [
+          {
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            deliveryId: delivery.id,
+            eventType,
+            summary: data.final_decision,
+          },
+          ...prev,
+        ]);
+      }, data.agents.length * 800 + 600);
 
     } catch (error) {
       console.error("Backend error:", error);
@@ -62,6 +85,9 @@ export function useAutoFleet() {
     agentFeed,
     isLoading,
     activeDelivery,
+    resolvedDelivery,
+    stats,
+    history,
     triggerDisruption,
   };
 }

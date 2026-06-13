@@ -1,8 +1,3 @@
-// ============================================================
-// deliveries.js — Mock Delivery Data
-// Provides fake but realistic delivery data for the dashboard
-// ============================================================
-
 export const mockDeliveries = [
   {
     id: "D-101",
@@ -51,16 +46,9 @@ export const mockDeliveries = [
 ];
 
 export const disruptionTypes = [
-  {
-    id: "customer_unavailable",
-    label: "Customer Unavailable",
-    emoji: "🚫",
-    color: "orange",
-  },
-  {
-    id: "bike_breakdown",
-    label: "Bike Breakdown",
-    emoji: "🔧",
-    color: "red",
-  },
+  { id: "customer_unavailable", label: "Customer Unavailable", emoji: "🚫", color: "orange" },
+  { id: "bike_breakdown",       label: "Bike Breakdown",       emoji: "🔧", color: "red"    },
+  { id: "wrong_address",        label: "Wrong Address",        emoji: "🏠", color: "purple" },
+  { id: "traffic_block",        label: "Traffic Block",        emoji: "🚦", color: "yellow" },
+  { id: "package_damaged",      label: "Package Damaged",      emoji: "📦", color: "red"    },
 ];

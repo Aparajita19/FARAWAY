@@ -1,11 +1,8 @@
-// ============================================================
-// Dashboard.jsx — Main Dashboard Layout
-// Top navbar + delivery cards on left + agent feed on right
-// ============================================================
-
 import { useAutoFleet } from "../hooks/useAutoFleet";
 import DeliveryCard from "./DeliveryCard";
 import AgentFeed from "./AgentFeed";
+import StatsBar from "./StatsBar";
+import DisruptionHistory from "./DisruptionHistory";
 
 export default function Dashboard() {
   const {
@@ -13,27 +10,50 @@ export default function Dashboard() {
     agentFeed,
     isLoading,
     activeDelivery,
+    resolvedDelivery,
+    stats,
+    history,
     triggerDisruption,
   } = useAutoFleet();
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans">
-      <nav className="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between">
+    <div className="min-h-screen font-sans" style={{ backgroundColor: "#0A0A0F" }}>
+      {/* Navbar */}
+      <nav
+        className="px-8 py-4 flex items-center justify-between"
+        style={{ backgroundColor: "#0A0A0F", borderBottom: "1px solid rgba(255,255,255,0.08)" }}
+      >
         <div className="flex items-center gap-3">
           <span className="text-2xl">🚚</span>
-          <span className="text-xl font-bold text-gray-900">AutoFleet AI</span>
-          <span className="text-xs bg-blue-100 text-blue-600 font-semibold px-2 py-1 rounded-full">
+          <span className="text-xl font-bold text-white">AutoFleet AI</span>
+          <span
+            className="text-xs font-semibold px-2.5 py-1 rounded-full"
+            style={{
+              background: "rgba(0,245,255,0.08)",
+              border: "1px solid rgba(0,245,255,0.3)",
+              boxShadow: "0 0 10px rgba(0,245,255,0.2)",
+              color: "#00F5FF",
+            }}
+          >
             LIVE
           </span>
         </div>
-        <div className="text-sm text-gray-400">
+        <div className="text-sm" style={{ color: "#A0A0B0" }}>
           Autonomous Multi-Agent Delivery Coordination
         </div>
       </nav>
 
+      {/* Stats bar */}
+      <StatsBar deliveries={deliveries} stats={stats} />
+
+      {/* Main layout */}
       <div className="flex gap-6 p-8 max-w-7xl mx-auto">
-        <div className="flex flex-col gap-4 w-[420px] shrink-0">
-          <h2 className="text-sm font-bold text-gray-500 uppercase tracking-widest">
+        {/* Left column — delivery cards */}
+        <div className="flex flex-col gap-4 w-[360px] shrink-0">
+          <h2
+            className="text-xs font-bold uppercase tracking-widest"
+            style={{ color: "#A0A0B0" }}
+          >
             Active Deliveries ({deliveries.length})
           </h2>
           {deliveries.map((delivery) => (
@@ -41,21 +61,31 @@ export default function Dashboard() {
               key={delivery.id}
               delivery={delivery}
               isActive={activeDelivery === delivery.id}
+              isDimmed={activeDelivery !== null && activeDelivery !== delivery.id}
               isLoading={isLoading}
               onDisrupt={triggerDisruption}
             />
           ))}
         </div>
 
-        <div className="flex-1 bg-gray-100 rounded-2xl p-6 min-h-[500px]">
-          <h2 className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4">
+        {/* Right column — agent feed + history */}
+        <div
+          className="flex-1 rounded-2xl p-6"
+          style={{ backgroundColor: "#12121A", minHeight: "600px" }}
+        >
+          <h2
+            className="text-xs font-bold uppercase tracking-widest mb-4"
+            style={{ color: "#A0A0B0" }}
+          >
             Agent Activity Feed
           </h2>
           <AgentFeed
             agentFeed={agentFeed}
             isLoading={isLoading}
             activeDelivery={activeDelivery}
+            resolvedDelivery={resolvedDelivery}
           />
+          <DisruptionHistory history={history} />
         </div>
       </div>
     </div>
