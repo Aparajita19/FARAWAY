@@ -11,14 +11,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from agents import run_agent_chain
+from .agents import run_agent_chain
 
 app = FastAPI()
 
 # Allow frontend (React on port 5173) to talk to backend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    # Allow both Vite dev ports used locally
+    allow_origins=["http://localhost:5173", "http://localhost:5174"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
